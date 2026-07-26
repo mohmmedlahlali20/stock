@@ -1,37 +1,42 @@
+// src/App.jsx
 import { Routes, Route, Navigate } from 'react-router-dom';
 
-// Import your newly created pages and components
+// Pages & Components
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import ProtectedRoute from './components/ProtectedRoute';
+import Layout from './components/Layout';
 
 function App() {
   return (
-    // We add some base Tailwind classes here for a clean app background
-    <div className="min-h-screen bg-gray-100 text-gray-900 font-sans">
-      <Routes>
-        {/* Public Routes */}
-        <Route path="/login" element={<Login />} />
+    <Routes>
+      {/* Public Route (No Sidebar/Navbar) */}
+      <Route path="/login" element={<Login />} />
 
-        {/* Protected Routes (Everything inside this wrapper requires a token) */}
-        <Route element={<ProtectedRoute />}>
+      {/* Protected Routes Wrapper */}
+      <Route element={<ProtectedRoute />}>
+        
+        {/* Layout Wrapper (Adds Sidebar & Navbar around the Outlet) */}
+        <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           
-          {/* You will add these routes later */}
+          {/* Future Routes */}
           {/* <Route path="/products" element={<Products />} /> */}
           {/* <Route path="/categories" element={<Categories />} /> */}
+          {/* <Route path="/transactions" element={<Transactions />} /> */}
           
-          {/* If an authenticated user goes to "/", send them to the dashboard */}
+          {/* Default Redirect */}
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Route>
+        
+      </Route>
 
-        {/* Catch-all 404 Route for unknown URLs */}
-        <Route 
-          path="*" 
-          element={<h1 className="p-8 text-2xl font-bold text-center mt-10">404 - Page Not Found</h1>} 
-        />
-      </Routes>
-    </div>
+      {/* Catch-all 404 Route */}
+      <Route 
+        path="*" 
+        element={<h1 className="p-8 text-2xl font-bold text-center mt-10">404 - Page Not Found</h1>} 
+      />
+    </Routes>
   );
 }
 
