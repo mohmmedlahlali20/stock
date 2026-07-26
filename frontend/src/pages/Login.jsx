@@ -1,54 +1,80 @@
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { loginUser } from '../store/authSlice';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   
   const dispatch = useDispatch();
-  
-  // Pull state directly from Redux
+  const navigate = useNavigate();
   const { isLoading, error } = useSelector((state) => state.auth);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Dispatch the thunk with the credentials object
-    dispatch(loginUser({ email, password }));
+    const result = await dispatch(loginUser({ email, password }));
+    if (!result.error) {
+      navigate('/dashboard');
+    }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-4 bg-white rounded shadow-md">
-      <h2 className="mb-4 text-xl font-bold">Login</h2>
-      
-      {/* Show error message from backend if login fails */}
-      {error && <p className="text-red-500 mb-2">{error}</p>}
-      
-      <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className="block w-full p-2 mb-2 border rounded"
-        required
-      />
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        className="block w-full p-2 mb-4 border rounded"
-        required
-      />
-      
-      <button 
-        type="submit" 
-        disabled={isLoading}
-        className="w-full p-2 text-white bg-blue-500 rounded disabled:bg-gray-400"
-      >
-        {isLoading ? 'Logging in...' : 'Login'}
-      </button>
-    </form>
+    <div className="flex items-center justify-center min-h-screen bg-background p-4">
+      <Card className="w-full max-w-md border-border bg-card">
+        <CardHeader className="space-y-1">
+          <CardTitle className="text-2xl font-bold tracking-tight uppercase text-foreground">
+            System Access
+          </CardTitle>
+          <CardDescription className="text-muted-foreground">
+            Enter your credentials to access the inventory network.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {error && (
+            <div className="p-3 mb-4 text-sm font-medium text-destructive-foreground bg-destructive/90 rounded-md border border-destructive">
+              {error}
+            </div>
+          )}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Operator Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="admin@system.local"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-background border-input focus-visible:ring-ring"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Passcode</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="bg-background border-input focus-visible:ring-ring"
+                required
+              />
+            </div>
+            <Button 
+              type="submit" 
+              className="w-full font-bold tracking-wide uppercase" 
+              disabled={isLoading}
+            >
+              {isLoading ? 'Authenticating...' : 'Initialize Session'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
   );
 };
 
